@@ -1,29 +1,40 @@
 [package]
 edition = "2024"
 name = "bevy_spatialgrid2d"
-version = "0.19.1"
+version = "0.20.0"
 authors = ["Josiah Putman <joshikatsu@gmail.com>"]
 description = "Create meshes from heightmap PNGs in the Bevy game engine."
 documentation = "https://docs.rs/bevy_spatialgrid2d/latest/bevy_spatialgrid2d"
 license = "MIT OR Apache-2.0"
-homepage = "https://github.com/Katsutoshii/bevy_spatialgrid2d"
 repository = "https://github.com/Katsutoshii/bevy_spatialgrid2d"
 keywords = ["bevy"]
-readme = "README.md"
-exclude = ["assets/*", "docs/**/*.png"]
+exclude = ["assets/*", "docs/**/*.png", "docs/**/*.gif"]
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-bevy = { version = "0.19", default-features = false, features = [
+bevy = { version = "0.20", default-features = false, features = [
     "std",
     "bevy_log",
     "bevy_state",
 ] }
-bevy_newtonian2d = { version = "0.19" }
+bevy_newtonian2d = { version = "0.20" }
 
 rand = { version = "0.8" }
 smallvec = { version = "1" }
+
+
+[dev-dependencies]
+bevy = { version = "0.20", default-features = true, features = [
+    "file_watcher",
+    "bevy_dev_tools",
+    "dynamic_linking",
+] }
+bevy_dev_tools = { version = "0.20", features = ["render"] }
+bevy-inspector-egui = { version = "0.38" }
+bevy_egui = { version = "0.43" }
+criterion = { version = "0.8", features = ["html_reports"] }
+itertools = "0.14"
 
 [features]
 default = ["entity", "neighbors", "shader", "sparse"]
@@ -31,17 +42,6 @@ entity = []
 neighbors = ["entity"]
 sparse = []
 shader = ["bevy/bevy_pbr", "bevy/bevy_render"]
-
-[dev-dependencies]
-bevy = { version = "0.19", default-features = true, features = [
-    "file_watcher",
-    "bevy_dev_tools",
-    "dynamic_linking",
-] }
-bevy-inspector-egui = { version = "0.37" }
-bevy_egui = { version = "0.40" }
-criterion = { version = "0.8", features = ["html_reports"] }
-itertools = "0.14"
 
 [[example]]
 name = "boids"
@@ -53,3 +53,12 @@ name = "debug_shader"
 name = "neighbors"
 path = "benches/neighbors.rs"
 harness = false
+
+[package.metadata.wgsl-analyzer]
+edition = "2026_pre"
+root = "src"
+
+[package.metadata.wgsl-analyzer.dependencies]
+bevy_spatialgrid2d = { path = "../bevy_spatialgrid2d" }
+bevy_pbr = { path = "../bevy/crates/bevy_pbr" }
+bevy_render = { path = "../bevy/crates/bevy_render" }

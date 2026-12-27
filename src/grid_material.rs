@@ -5,7 +5,6 @@ use bevy::ecs::lifecycle::HookContext;
 use bevy::ecs::world::DeferredWorld;
 use bevy::prelude::*;
 use bevy::render::storage::ShaderBuffer;
-use bevy::shader::load_shader_library;
 
 use crate::{SpatialGridSpec, SpatialGridState};
 
@@ -21,7 +20,6 @@ where
     MaterialPlugin<M>: Plugin,
 {
     fn build(&self, app: &mut App) {
-        load_shader_library!(app, "spatialgrid2.wgsl");
         app.add_plugins(MaterialPlugin::<M>::default())
             .init_resource::<SpatialGridShaderAssets<M>>()
             .add_systems(OnEnter(SpatialGridState::Load), M::resize_on_change);

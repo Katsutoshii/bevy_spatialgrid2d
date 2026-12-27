@@ -1,5 +1,5 @@
 //! Basic example rendering an amoeba.
-//! `cargo run --example debug_shader`
+//! `cargo run --example debug_shader --features=shader`
 use std::f32::consts::PI;
 
 use bevy::color::palettes::css::{DARK_GRAY, WHITE};
@@ -216,7 +216,7 @@ struct GridVisualizerMaterial {
 }
 impl FromWorld for GridVisualizerMaterial {
     fn from_world(world: &mut World) -> Self {
-        let grid = Vec::default();
+        let grid = vec![0];
         Self {
             color: DARK_GRAY.into(),
             size: SpatialGridSpec::default(),
@@ -230,7 +230,8 @@ impl SpatialGridShaderMaterial for GridVisualizerMaterial {
         self.size = spec.clone();
         self.grid.resize(spec.rows as usize * spec.cols as usize, 0);
         let mut buffer = storage_buffers.get_mut(&self.grid_handle).unwrap();
-        buffer.set_data(self.grid.clone());
+        buffer.clear();
+        buffer.extend_from_slice(&self.grid);
     }
 }
 impl GridVisualizerMaterial {
@@ -243,7 +244,7 @@ impl GridVisualizerMaterial {
         query: Query<(&Position2, &NeighborRadius)>,
     ) {
         let mut material = shader_assets.get_mut(&assets.shader_material).unwrap();
-        if material.grid.is_empty() {
+        if material.grid.len() as u32 != grid_spec.rows * grid_spec.cols {
             return;
         }
         for (position, radius) in query.iter() {
@@ -254,12 +255,13 @@ impl GridVisualizerMaterial {
             material.grid[grid_spec.flat_index(rowcol)] = 3;
         }
         let mut buffer = storage_buffers.get_mut(&material.grid_handle).unwrap();
-        buffer.set_data(material.grid.clone());
+        buffer.clear();
+        buffer.extend_from_slice(&material.grid);
     }
 }
 impl Material for GridVisualizerMaterial {
     fn fragment_shader() -> ShaderRef {
-        "shaders/debug_shader.wgsl".into()
+        "shaders/debug_shader.wesl".into()
     }
     fn alpha_mode(&self) -> AlphaMode {
         AlphaMode::Blend

@@ -9,7 +9,7 @@ mod smallset;
 mod sparse_grid2;
 mod spec;
 
-mod grid2_shader;
+mod grid_material;
 
 pub use {
     aabb2::Aabb2,
@@ -19,7 +19,7 @@ pub use {
 };
 
 #[cfg(feature = "shader")]
-pub use grid2_shader::{
+pub use grid_material::{
     SpatialGridShaderAssets, SpatialGridShaderMaterial, SpatialGridShaderMaterialPlugin,
     SpatialGridShaderPlane,
 };
@@ -33,10 +33,16 @@ pub use neighbors::{Collisions, Neighbor, NeighborRadius, Neighbors, NeighborsSy
 #[cfg(feature = "sparse")]
 pub use sparse_grid2::SparseSpatialGrid2;
 
+#[cfg(feature = "shader")]
+use bevy::shader::load_shader_library;
+
 /// Plugin for an spacial entity paritioning grid with optional debug functionality.
 pub struct SpatialGrid2dPlugin;
 impl Plugin for SpatialGrid2dPlugin {
     fn build(&self, app: &mut App) {
+        #[cfg(feature = "shader")]
+        load_shader_library!(app, "spec.wesl");
+
         if !app.is_plugin_added::<bevy_newtonian2d::PhysicsPlugin>() {
             app.add_plugins(bevy_newtonian2d::PhysicsPlugin);
         }

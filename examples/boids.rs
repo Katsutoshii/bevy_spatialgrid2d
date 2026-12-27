@@ -21,9 +21,10 @@ use bevy::{
         world::{DeferredWorld, FromWorld, World},
     },
     gizmos::gizmos::Gizmos,
-    math::{Isometry2d, Rot2, UVec2, Vec2, primitives::RegularPolygon},
+    math::{Isometry2d, Rot2, UVec2, Vec2},
     mesh::{Mesh, Mesh2d},
     reflect::Reflect,
+    shape::RegularPolygon,
     sprite_render::{ColorMaterial, MeshMaterial2d},
     state::{app::AppExtStates, condition::in_state},
     utils::default,
@@ -97,7 +98,7 @@ fn update(mut gizmos: Gizmos, spec: Res<SpatialGridSpec>) {
         .outer_edges();
 }
 
-/// Plugin for an spacial entity paritioning grid with optional debug functionality.
+/// Plugin for Boids simulation.
 pub struct BoidPlugin;
 impl Plugin for BoidPlugin {
     fn build(&self, app: &mut App) {
